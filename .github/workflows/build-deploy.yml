@@ -52,6 +52,9 @@ jobs:
       - name: Run project tests
         run: pytest tests/
 
+      - name: Test the searchable lessons
+        run: npm run test:patterns
+
       - name: Run backend tests
         run: cd backend && pytest tests/
 

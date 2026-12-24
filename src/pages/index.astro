@@ -1,105 +1,105 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LessonCard from '../components/LessonCard.astro';
-import LessonCarousel from '../components/LessonCarousel.astro';
-import { getLessons, getRepos, getTags } from '../lib/data';
+import raw from '../../data/patterns.jsonl?raw';
+import { getLessons } from '../lib/data';
 import { url } from '../lib/url';
 
-const lessons = getLessons();
-const repos = getRepos();
-const tags = getTags();
-
-// Extract a plain-text blurb from markdown content
-function extractBlurb(lesson: any): string {
-  if (lesson.summary) return lesson.summary;
-  // Strip markdown headings, links, images, bold/italic, then take first 160 chars
-  const plain = (lesson.content || '')
-    .replace(/^#{1,6}\s+.*$/gm, '')   // headings
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links/images
-    .replace(/[*_`~]/g, '')           // inline formatting
-    .replace(/\n{2,}/g, ' ')          // collapse paragraphs
-    .replace(/\n/g, ' ')
-    .trim();
-  return plain.slice(0, 160) + (plain.length > 160 ? '...' : '') || lesson.title;
-}
-
-// Featured lessons: curated picks for broad value and topic diversity
-const featuredIds = [
-  'certification-15-design-first-development',
-  'artemis-block6-054-phased-autonomous-execution',
-  'qr-bracelet-product-positioning-drives-technical-decisions',
-  'lessons-hub-adapter-pattern-for-multi-cloud',
-  'jobclass-07-idempotent-pipelines',
-  'diagram-canonical-model-single-source-of-truth',
-  'morelessons-xss-in-llm-chat-interfaces',
-  'qr-bracelet-client-side-pdf-generation',
-  'artemis-block1-resume-safe-pipeline-design',
-  'lessons-hub-five-stage-design-to-execution',
-];
-const featuredMap = new Map(lessons.map(l => [l.id, l]));
-const featured = featuredIds
-  .map(id => featuredMap.get(id))
-  .filter(Boolean)
-  .map(l => ({ ...l, blurb: extractBlurb(l!) }));
-
-// Recent lessons: sorted by date desc, limit 10
-const recent = [...lessons]
-  .filter((l) => l.date)
-  .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-  .slice(0, 10);
+const patterns = raw.trim().split('\n').map((l) => JSON.parse(l));
+const KINDS: Record<string, string> = { pattern: 'Pattern', idea: 'Idea', worked: 'Worked', 'didnt-work': "Didn't work" };
+const areas = [...new Set(patterns.map((p) => p.area))].sort();
+const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
 ---
 
 <BaseLayout title="Lessons Hub">
-  <h1>Lessons Hub</h1>
-  <p>Browse, search, and query engineering lessons harvested from multiple GitHub repositories. Features full-text search, AI-powered chat with RAG, corpus gap detection, and multi-cloud deployment.</p>
-  <p><a href={url('/about/')}>Learn how it works &rarr;</a></p>
+  <h1>What are you running into?</h1>
+  <p class="intro">{patterns.length} short lessons from real projects. Describe the problem in your own words.</p>
 
-  <section>
-    <h2>At a Glance</h2>
-    <ul class="stats">
-      <li><strong>{repos.length}</strong> Repos</li>
-      <li><strong>{lessons.length}</strong> Lessons</li>
-      <li><strong>{tags.length}</strong> Tags</li>
-    </ul>
-  </section>
+  <form id="find" role="search">
+    <input id="q" name="q" type="search" autocomplete="off" aria-label="Describe the problem" placeholder="links 404 after moving the site" />
+    <div class="filters">
+      <select id="kind" aria-label="Kind">
+        <option value="">All kinds</option>
+        {Object.entries(KINDS).map(([k, label]) => <option value={k}>{label}</option>)}
+      </select>
+      <select id="area" aria-label="Area">
+        <option value="">All areas</option>
+        {areas.map((a) => <option value={a}>{a}</option>)}
+      </select>
+    </div>
+  </form>
+  <p id="count" aria-live="polite"></p>
 
-  <LessonCarousel lessons={featured} />
+  <ol id="results">
+    {list.map((p) => (
+      <li id={p.id} data-kind={p.kind} data-area={p.area}>
+        <h2><a href={`#${p.id}`}>{p.do}</a></h2>
+        <p><strong>When:</strong> {p.when}.</p>
+        <p><strong>Why:</strong> {p.why}.</p>
+        <p class="meta">
+          {KINDS[p.kind]} · {p.area} · {p.date}{p.enforced_by && ` · Checked by ${p.enforced_by}`}
+        </p>
+        <details>
+          <summary>Evidence from {p.projects.join(', ')}</summary>
+          <ul>{p.evidence.map((e: any) => <li><a href={e.url}>{e.label}</a></li>)}</ul>
+        </details>
+      </li>
+    ))}
+  </ol>
 
-  <section>
-    <h2>Recent Lessons</h2>
-    {recent.length > 0 ? (
-      recent.map((lesson) => <LessonCard lesson={lesson} />)
-    ) : (
-      <p><em>No dated lessons yet.</em></p>
-    )}
-  </section>
-
-  <section>
-    <h2>Browse</h2>
-    <ul>
-      <li><a href={url('/lessons/')}>All Lessons</a></li>
-      <li><a href={url('/repos/')}>Repos</a></li>
-      <li><a href={url('/tags/')}>Tags</a></li>
-      <li><a href={url('/phases/')}>Phases</a></li>
-      <li><a href={url('/types/')}>Types</a></li>
-    </ul>
-  </section>
+  <p class="more">
+    Longer write-ups: <a href={url('/lessons/')}>all {getLessons().length} full lessons</a>. For agents and scripts: <a href={url('/patterns.jsonl')}>patterns.jsonl</a>.
+  </p>
 </BaseLayout>
 
+<script>
+  import raw from '../../data/patterns.jsonl?raw';
+  import { buildIndex, find } from '../lib/findLessons.mjs';
+
+  const index = buildIndex(raw.trim().split('\n').map((l: string) => JSON.parse(l)));
+  const list = document.getElementById('results')!;
+  const items = [...list.children] as HTMLElement[];
+  const byId = new Map(items.map((el) => [el.id, el]));
+  const q = document.getElementById('q') as HTMLInputElement;
+  const kind = document.getElementById('kind') as HTMLSelectElement;
+  const area = document.getElementById('area') as HTMLSelectElement;
+  const count = document.getElementById('count')!;
+
+  function show() {
+    const text = q.value.trim();
+    const order = text ? find(index, text, items.length).map((h: any) => byId.get(h.lesson.id)!) : items;
+    const match = order.filter((el) => (!kind.value || el.dataset.kind === kind.value) && (!area.value || el.dataset.area === area.value));
+    const shown = text ? match.slice(0, 20) : match;
+    items.forEach((el) => (el.hidden = true));
+    shown.forEach((el) => { el.hidden = false; list.append(el); });
+    count.textContent = !text ? `${shown.length} lessons, newest first`
+      : shown.length ? `${shown.length} closest lessons, best match first`
+      : 'No match. Try other words for the problem.';
+    const next = new URL(location.href);
+    if (text) next.searchParams.set('q', text); else next.searchParams.delete('q');
+    history.replaceState(null, '', next);
+  }
+  q.value = new URL(location.href).searchParams.get('q') ?? '';
+  q.addEventListener('input', show);
+  kind.addEventListener('change', show);
+  area.addEventListener('change', show);
+  document.getElementById('find')!.addEventListener('submit', (e) => { e.preventDefault(); q.blur(); });
+  show();
+</script>
+
 <style>
-  .stats {
-    display: flex;
-    gap: 2rem;
-    list-style: none;
-    padding: 1rem 0;
-  }
-
-  .stats li {
-    font-size: 1.1rem;
-  }
-
-  .stats strong {
-    font-size: 1.5rem;
-    display: block;
-  }
+  .intro { margin: 0.25rem 0 1rem; color: var(--color-text-secondary); }
+  #q { width: 100%; padding: 0.75rem; font-size: 1.05rem; border: 1px solid var(--color-border-faint); border-radius: 6px; background: var(--color-bg-surface); color: var(--color-text); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
+  .filters select { padding: 0.5rem; font-size: 1rem; border: 1px solid var(--color-border-faint); border-radius: 6px; background: var(--color-bg-surface); color: var(--color-text); }
+  #count { color: var(--color-text-secondary); margin-bottom: 0.5rem; }
+  #results { list-style: none; }
+  #results > li { padding: 1rem 0; border-top: 1px solid var(--color-border); scroll-margin-top: 1rem; }
+  #results > li[hidden] { display: none; }
+  #results h2 { font-size: 1.1rem; line-height: 1.35; margin: 0 0 0.35rem; }
+  #results h2 a { color: var(--color-text); text-decoration: none; }
+  #results h2 a:hover { text-decoration: underline; }
+  .meta, details { font-size: 0.9rem; color: var(--color-text-secondary); margin-top: 0.35rem; }
+  details ul { padding-left: 1.25rem; }
+  details a { overflow-wrap: anywhere; }
+  .more { margin: 1.5rem 0; }
 </style>

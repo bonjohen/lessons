@@ -8,6 +8,20 @@ Lessons Hub is a static website and build pipeline that consolidates markdown-ba
 
 V2 adds a RAG chatbot (FastAPI backend with LLM + vector adapters), gap detection, GitHub discovery, candidate lesson extraction, multi-cloud deployment infrastructure (AWS/Azure/GCP), and CI/CD hardening.
 
+## Searchable Lessons (`data/patterns.jsonl`)
+
+The home page is a search over short lessons, one JSON object per line. **Before starting a task or fixing a bug, search them:**
+
+```bash
+node scripts/find-lesson.mjs "links 404 after moving the site"
+```
+
+- **Fields:** `id`, `kind` (`pattern`, `idea`, `worked`, `didnt-work`), `area`, `do`, `when`, `why`, `projects`, `date`, `enforced_by` (the check that stops the problem, or null), `evidence`.
+- **Add one:** search first, and extend the existing entry if it covers the case. Otherwise add a line in `id` order. Write `when` in the words of someone who has the problem.
+- **This repo is public.** Evidence may link only to public repos, and the text must not name private projects. Private lessons live in a separate file that `--data FILE` adds to a search.
+- **One search:** `src/lib/findLessons.mjs` serves the site, the command and the tests.
+- **After any change:** run `npm run test:patterns`. When a search misses, add the situation to `tests/pattern-situations.json`, then fix the entry's wording.
+
 ## Key Documents
 
 - `docs/PDR.md` — V1 authoritative build spec

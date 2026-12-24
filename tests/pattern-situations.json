@@ -1,0 +1,269 @@
+[
+ {
+  "situation": "the site was fine locally but every link 404s now that it lives under github.io/project",
+  "expect": [
+   "crawl-links-after-address-change"
+  ]
+ },
+ {
+  "situation": "CI is red but tests pass on my laptop",
+  "expect": [
+   "build-from-a-fresh-clone",
+   "run-the-build-checks-locally"
+  ]
+ },
+ {
+  "situation": "dashboard sometimes shows another query's rows when several widgets load",
+  "expect": [
+   "one-connection-per-thread",
+   "parallel-fetches-as-concurrency-test"
+  ]
+ },
+ {
+  "situation": "sqlite says database is locked while the scraper runs",
+  "expect": [
+   "sqlite-one-writer"
+  ]
+ },
+ {
+  "situation": "chatbot answer contains a script tag and we use innerHTML",
+  "expect": [
+   "escape-untrusted-text"
+  ]
+ },
+ {
+  "situation": "README says 214 tests but there are 240",
+  "expect": [
+   "generate-counts"
+  ]
+ },
+ {
+  "situation": "text file has weird characters after a python script on Windows wrote it",
+  "expect": [
+   "set-encoding-and-newlines"
+  ]
+ },
+ {
+  "situation": "the job finished successfully but the output is empty",
+  "expect": [
+   "make-empty-results-prove-themselves"
+  ]
+ },
+ {
+  "situation": "all mocks pass, real API call blows up on field names",
+  "expect": [
+   "meet-the-real-system-early"
+  ]
+ },
+ {
+  "situation": "LLM keeps returning invalid JSON even after retries",
+  "expect": [
+   "send-format-errors-back"
+  ]
+ },
+ {
+  "situation": "scheduled job ran twice and sent everything twice",
+  "expect": [
+   "replace-your-own-output"
+  ]
+ },
+ {
+  "situation": "join between two tables gives no rows",
+  "expect": [
+   "check-overlap-before-a-join"
+  ]
+ },
+ {
+  "situation": "wages chart shows the same number three times, one for each year",
+  "expect": [
+   "choose-latest-or-all"
+  ]
+ },
+ {
+  "situation": "inserting 12000 rows takes forever in duckdb",
+  "expect": [
+   "bulk-load-duckdb",
+   "batch-database-writes"
+  ]
+ },
+ {
+  "situation": "long render got killed halfway, start over?",
+  "expect": [
+   "write-temp-then-rename"
+  ]
+ },
+ {
+  "situation": "I got charged API money instead of using my subscription",
+  "expect": [
+   "enforce-the-billing-path-at-startup"
+  ]
+ },
+ {
+  "situation": "one item with a single vote is ranked first",
+  "expect": [
+   "smooth-rates-from-few-samples"
+  ]
+ },
+ {
+  "situation": "picked the 13 highest scored photos and they all look the same",
+  "expect": [
+   "optimize-the-set-not-the-items",
+   "greedy-diversity-selection"
+  ]
+ },
+ {
+  "situation": "jump links land underneath the fixed header",
+  "expect": [
+   "scroll-padding-for-sticky-headers"
+  ]
+ },
+ {
+  "situation": "custom domain broke after switching to GitHub Actions",
+  "expect": [
+   "keep-the-cname-in-the-build",
+   "three-settings-for-pages"
+  ]
+ },
+ {
+  "situation": "the API secret I stored is rejected but it looks identical",
+  "expect": [
+   "printf-for-secrets"
+  ]
+ },
+ {
+  "situation": "how do I keep a patient's name off the public page",
+  "expect": [
+   "stop-the-build-on-leaked-names",
+   "publish-the-method-not-the-person"
+  ]
+ },
+ {
+  "situation": "need to add a column to the production database fast",
+  "expect": [
+   "every-schema-change-is-a-migration",
+   "additive-schema-changes"
+  ]
+ },
+ {
+  "situation": "building twelve sites that are nearly the same",
+  "expect": [
+   "one-site-with-data-for-variants",
+   "prototype-one-before-n"
+  ]
+ },
+ {
+  "situation": "session ran out of context, how does the next one pick up the work",
+  "expect": [
+   "plan-file-holds-the-state"
+  ]
+ },
+ {
+  "situation": "search feature for a small app without elasticsearch",
+  "expect": [
+   "full-text-search-in-sqlite"
+  ]
+ },
+ {
+  "situation": "splitting documents for RAG",
+  "expect": [
+   "chunk-at-headings"
+  ]
+ },
+ {
+  "situation": "government CSV changed its column names again",
+  "expect": [
+   "detect-schema-drift-at-the-door",
+   "expect-odd-government-files"
+  ]
+ },
+ {
+  "situation": "port 3000 is already taken by my other project",
+  "expect": [
+   "assign-ports-centrally"
+  ]
+ },
+ {
+  "situation": "the wages went up a lot since 2010, is that real",
+  "expect": [
+   "use-constant-dollars"
+  ]
+ },
+ {
+  "situation": "users sign up with Google and we never get their phone number",
+  "expect": [
+   "collect-missing-fields-after-oauth"
+  ]
+ },
+ {
+  "situation": "the bug came back again, we already documented it",
+  "expect": [
+   "turn-repeat-lessons-into-checks"
+  ]
+ },
+ {
+  "situation": "random ids are different every time python restarts",
+  "expect": [
+   "use-a-fixed-hash"
+  ]
+ },
+ {
+  "situation": "deploy takes twenty minutes because it rebuilds the warehouse",
+  "expect": [
+   "ship-a-prebuilt-database"
+  ]
+ },
+ {
+  "situation": "same person appears twice with slightly different names",
+  "expect": [
+   "dedupe-strongest-key-first"
+  ]
+ },
+ {
+  "situation": "quiz takers can guess without knowing the subject",
+  "expect": [
+   "measure-what-could-be-exploited"
+  ]
+ },
+ {
+  "situation": "a downloaded pdf won't open, it's html inside",
+  "expect": [
+   "check-the-file-is-what-it-claims"
+  ]
+ },
+ {
+  "situation": "rollback removed the good changes too",
+  "expect": [
+   "separate-additions-from-removals"
+  ]
+ },
+ {
+  "situation": "percent change list is full of tiny occupations",
+  "expect": [
+   "show-percent-and-amount"
+  ]
+ },
+ {
+  "situation": "some rows have zero score but were never scored",
+  "expect": [
+   "null-means-missing"
+  ]
+ },
+ {
+  "situation": "filters on the page lead to empty screens",
+  "expect": [
+   "hide-controls-without-data"
+  ]
+ },
+ {
+  "situation": "import error in production for a package only used by one endpoint",
+  "expect": [
+   "import-heavy-packages-late"
+  ]
+ },
+ {
+  "situation": "new project, should I use a framework like langchain",
+  "expect": [
+   "confine-the-framework"
+  ]
+ }
+]
