@@ -1,10 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import raw from '../../data/patterns.jsonl?raw';
+import rawSets from '../../data/meta.jsonl?raw';
 import { getLessons } from '../lib/data';
 import { url } from '../lib/url';
 
 const patterns = raw.trim().split('\n').map((l) => JSON.parse(l));
+const byId = new Map(patterns.map((p) => [p.id, p]));
+const sets = rawSets.trim().split('\n').map((l) => JSON.parse(l));
 const KINDS: Record<string, string> = { pattern: 'Pattern', idea: 'Idea', worked: 'Worked', 'didnt-work': "Didn't work" };
 const areas = [...new Set(patterns.map((p) => p.area))].sort();
 const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
@@ -27,6 +30,29 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
       </select>
     </div>
   </form>
+
+  <div id="sets">
+    <h2 id="sets-title">Lessons that go together</h2>
+    {sets.map((s) => (
+      <details class="set" data-set={s.id}>
+        <summary>{s.name}</summary>
+        <p>{s.when}.</p>
+        <ol>
+          {s.lessons.map((x: any) => (
+            <li><a href={`#${x.id}`}>{byId.get(x.id).do}</a><span>Without it: {x.skip}.</span></li>
+          ))}
+        </ol>
+        {s.gaps?.length > 0 && (
+          <Fragment>
+            <h3>Also worth guarding against</h3>
+            <p>General advice, not learned from one of these projects.</p>
+            <ul>{s.gaps.map((g: any) => <li><strong>{g.failure}.</strong><span>{g.practice}.</span></li>)}</ul>
+          </Fragment>
+        )}
+      </details>
+    ))}
+  </div>
+
   <p id="count" aria-live="polite"></p>
 
   <ol id="results">
@@ -53,7 +79,8 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
 
 <script>
   import raw from '../../data/patterns.jsonl?raw';
-  import { buildIndex, find } from '../lib/findLessons.mjs';
+  import rawSets from '../../data/meta.jsonl?raw';
+  import { buildIndex, find, findSet } from '../lib/findLessons.mjs';
 
   const index = buildIndex(raw.trim().split('\n').map((l: string) => JSON.parse(l)));
   const list = document.getElementById('results')!;
@@ -64,8 +91,20 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
   const area = document.getElementById('area') as HTMLSelectElement;
   const count = document.getElementById('count')!;
 
+  const sets = rawSets.trim().split('\n').map((l: string) => JSON.parse(l));
+  const setBox = document.getElementById('sets')!;
+  const setCards = [...setBox.querySelectorAll<HTMLDetailsElement>('.set')];
+  // A link inside a set goes to a lesson that the current search or filter may hide.
+  setBox.addEventListener('click', (e) => {
+    const id = (e.target as HTMLElement).closest('a')?.hash.slice(1);
+    if (id && byId.get(id)?.hidden) { q.value = ''; kind.value = ''; area.value = ''; show(); }
+  });
+
   function show() {
     const text = q.value.trim();
+    const matched = text ? findSet(sets, text)?.id : null;
+    setCards.forEach((el) => { el.hidden = !!text && el.dataset.set !== matched; if (text && !el.hidden) el.open = true; });
+    setBox.hidden = !!text && !matched;
     const order = text ? find(index, text, items.length).map((h: any) => byId.get(h.lesson.id)!) : items;
     const match = order.filter((el) => (!kind.value || el.dataset.kind === kind.value) && (!area.value || el.dataset.area === area.value));
     const shown = text ? match.slice(0, 20) : match;
@@ -91,6 +130,16 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
   #q { width: 100%; padding: 0.75rem; font-size: 1.05rem; border: 1px solid var(--color-border-faint); border-radius: 6px; background: var(--color-bg-surface); color: var(--color-text); }
   .filters { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0.75rem 0; }
   .filters select { padding: 0.5rem; font-size: 1rem; border: 1px solid var(--color-border-faint); border-radius: 6px; background: var(--color-bg-surface); color: var(--color-text); }
+  #sets[hidden], .set[hidden] { display: none; }
+  #sets { margin: 1.25rem 0; }
+  #sets h2 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+  .set { border: 1px solid var(--color-border-faint); border-radius: 6px; padding: 0 1rem; margin-bottom: 0.75rem; background: var(--color-bg-surface); font-size: 1rem; color: var(--color-text); }
+  .set summary { padding: 0.8rem 0; font-weight: 600; cursor: pointer; }
+  .set[open] { padding-bottom: 1rem; }
+  .set ol, .set ul { padding-left: 1.4rem; margin: 0.6rem 0; }
+  .set li { margin-bottom: 0.6rem; }
+  .set li span { display: block; color: var(--color-text-secondary); }
+  .set h3 { font-size: 1rem; margin-top: 1rem; }
   #count { color: var(--color-text-secondary); margin-bottom: 0.5rem; }
   #results { list-style: none; }
   #results > li { padding: 1rem 0; border-top: 1px solid var(--color-border); scroll-margin-top: 1rem; }

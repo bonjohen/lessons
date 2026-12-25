@@ -19,7 +19,7 @@ node scripts/find-lesson.mjs "links 404 after moving the site"
 - **Fields:** `id`, `kind` (`pattern`, `idea`, `worked`, `didnt-work`), `area`, `do`, `when`, `why`, `projects`, `date`, `enforced_by` (the check that stops the problem, or null), `evidence`.
 - **Add one:** search first, and extend the existing entry if it covers the case. Otherwise add a line in `id` order. Write `when` in the words of someone who has the problem.
 - **This repo is public.** Evidence may link only to public repos, and the text must not name private projects. Private lessons live in a separate file that `--data FILE` adds to a search.
-- **Sets:** a `meta.jsonl` beside a data file holds meta lessons, sets of 8 to 10 lessons for one situation. A matching set prints first. Open one with `--set ID`.
+- **Sets:** a `meta.jsonl` beside a data file holds meta lessons, sets of 8 to 10 lessons for one situation. A matching set prints first. Open one with `--set ID`. The public ones are in `data/meta.jsonl` and at the top of the home page.
 - **One search:** `src/lib/findLessons.mjs` serves the site, the command and the tests.
 - **After any change:** run `npm run test:patterns`. When a search misses, add the situation to `tests/pattern-situations.json`, then fix the entry's wording.
 

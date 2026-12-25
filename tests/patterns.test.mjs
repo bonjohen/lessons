@@ -53,6 +53,18 @@ test('real situations find the right lesson in the top five', () => {
   assert.deepEqual(missed.map((m) => m.situation), []);
 });
 
+test('public sets use only public lessons and say what breaks without each one', () => {
+  const ids = new Set(lessons.map((l) => l.id));
+  const sets = fs.readFileSync('data/meta.jsonl', 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.ok(sets.length > 0);
+  for (const s of sets) {
+    assert.ok(s.name && s.when && s.ask.length, s.id);
+    assert.ok(s.lessons.length >= 8 && s.lessons.length <= 10, s.id);
+    for (const x of [...s.lessons, ...(s.also ?? [])]) assert.ok(ids.has(x.id) && x.skip, `${s.id}: ${x.id}`);
+    for (const g of s.gaps ?? []) assert.ok(g.failure && g.practice, s.id);
+  }
+});
+
 test('sets beside a data file are matched, listed and opened by id', () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sets-'));
   const [a, b] = lessons;
@@ -69,7 +81,7 @@ test('sets beside a data file are matched, listed and opened by id', () => {
     assert.match(other, /night: You schedule a job\s*$/);
     assert.ok(run('--set', 'night', '--data', extra).includes(a.do));
     assert.throws(() => execFileSync(process.execPath, ['scripts/find-lesson.mjs', '--set', 'nope', '--data', extra], { stdio: 'pipe' }));
-    assert.doesNotMatch(run('links 404 after moving the site'), /Sets for a whole/);
+    assert.doesNotMatch(run('links 404 after moving the site'), /night: You schedule/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
