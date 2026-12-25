@@ -40,7 +40,7 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
         {s.example && <p class="example">{s.example.text} <a href={s.example.url}>{s.example.label}</a></p>}
         <ol>
           {s.lessons.map((x: any) => (
-            <li><a href={`#${x.id}`}>{byId.get(x.id).do}</a><span>Without it: {x.skip}.</span></li>
+            <li><a href={`#${x.id}`}>{x.say ?? byId.get(x.id).do}</a><span>Without it: {x.skip}.</span></li>
           ))}
         </ol>
         {s.gaps?.length > 0 && (
