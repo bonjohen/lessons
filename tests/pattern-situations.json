@@ -265,5 +265,23 @@
   "expect": [
    "confine-the-framework"
   ]
+ },
+ {
+  "situation": "the deploy was green but readers still see the old page",
+  "expect": [
+   "compare-the-live-site"
+  ]
+ },
+ {
+  "situation": "a private column ended up in the public export",
+  "expect": [
+   "publish-only-named-fields"
+  ]
+ },
+ {
+  "situation": "a public page links to a private repo",
+  "expect": [
+   "test-that-public-links-are-public"
+  ]
  }
 ]

@@ -41,8 +41,11 @@ const sets = [...setsById.values()];
 
 function showSet(s) {
   console.log(`SET: ${s.name}  [${s.id}]\nUse when: ${s.when}`);
-  s.lessons.forEach((x, i) => console.log(`${i + 1}. ${byId.get(x.id)?.do ?? x.id}\n   Without it: ${x.skip}`));
-  if (s.gaps?.length) console.log('Also guard against:');
+  const line = (x) => `${byId.get(x.id)?.do ?? x.id}\n   Without it: ${x.skip}`;
+  s.lessons.forEach((x, i) => console.log(`${i + 1}. ${line(x)}`));
+  if (s.also?.length) console.log('If you have time for more:');
+  for (const x of s.also ?? []) console.log(`+  ${line(x)}`);
+  if (s.gaps?.length) console.log('Not learned from a project yet, but worth guarding against:');
   for (const g of s.gaps ?? []) console.log(`- ${g.failure}. ${g.practice}`);
   console.log('');
 }
