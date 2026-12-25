@@ -69,3 +69,18 @@ export function find(index, query, limit = 10) {
   }
   return hits.sort((a, b) => b.score - a.score || a.lesson.id.localeCompare(b.lesson.id)).slice(0, limit);
 }
+
+// Meta lessons: sets of lessons for one situation. A set matches when the query describes the
+// situation (name, `when` and the sample requests in `ask`), not when it names one problem inside it.
+// A word used by several sets counts for less. Returns the best set or null.
+export function findSet(sets, query) {
+  const asked = [...new Set(words(query))];
+  const texts = sets.map((s) => new Set([s.name, s.when, ...(s.ask ?? [])].flatMap(words)));
+  let best = null;
+  texts.forEach((text, i) => {
+    const shared = asked.filter((w) => text.has(w));
+    const score = shared.reduce((n, w) => n + 1 / texts.filter((t) => t.has(w)).length, 0);
+    if (shared.length >= 2 && shared.length / asked.length >= 0.4 && score >= 1 && (!best || score > best.score)) best = { set: sets[i], score };
+  });
+  return best?.set ?? null;
+}

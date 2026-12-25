@@ -2,6 +2,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import os from 'node:os';
+import path from 'node:path';
 import { buildIndex, find } from '../src/lib/findLessons.mjs';
 
 const lessons = fs.readFileSync('data/patterns.jsonl', 'utf8').trim().split('\n').map((l) => JSON.parse(l));
@@ -48,4 +51,26 @@ test('real situations find the right lesson in the top five', () => {
   });
   assert.ok(situations.length > 0);
   assert.deepEqual(missed.map((m) => m.situation), []);
+});
+
+test('sets beside a data file are matched, listed and opened by id', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sets-'));
+  const [a, b] = lessons;
+  const extra = path.join(dir, 'more.jsonl');
+  fs.writeFileSync(extra, '');
+  fs.writeFileSync(path.join(dir, 'meta.jsonl'), JSON.stringify({ id: 'night', name: 'A job that runs all night',
+    when: 'You schedule a job', ask: ['build a nightly cron job'], lessons: [{ id: a.id, skip: 'X' }, { id: b.id, skip: 'Y' }],
+    gaps: [{ failure: 'F', practice: 'P' }] }) + '\n');
+  const run = (...args) => execFileSync(process.execPath, ['scripts/find-lesson.mjs', ...args], { encoding: 'utf8' });
+  try {
+    assert.match(run('build a nightly job', '--data', extra), /^SET: A job that runs all night/);
+    const other = run('links 404 after moving the site', '--data', extra);
+    assert.doesNotMatch(other, /^SET:/);
+    assert.match(other, /night: You schedule a job\s*$/);
+    assert.ok(run('--set', 'night', '--data', extra).includes(a.do));
+    assert.throws(() => execFileSync(process.execPath, ['scripts/find-lesson.mjs', '--set', 'nope', '--data', extra], { stdio: 'pipe' }));
+    assert.doesNotMatch(run('links 404 after moving the site'), /Sets for a whole/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
