@@ -62,6 +62,7 @@ test('public sets use only public lessons and say what breaks without each one',
     assert.ok(s.lessons.length >= 8 && s.lessons.length <= 10, s.id);
     for (const x of [...s.lessons, ...(s.also ?? [])]) assert.ok(ids.has(x.id) && x.skip, `${s.id}: ${x.id}`);
     for (const g of s.gaps ?? []) assert.ok(g.failure && g.practice, s.id);
+    if (s.example) assert.ok(s.example.text && s.example.label && [...PUBLIC_REPOS].some((r) => s.example.url.startsWith(`https://github.com/bonjohen/${r}/`)), s.id);
   }
 });
 

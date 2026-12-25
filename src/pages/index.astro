@@ -37,6 +37,7 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
       <details class="set" data-set={s.id}>
         <summary>{s.name}</summary>
         <p>{s.when}.</p>
+        {s.example && <p class="example">{s.example.text} <a href={s.example.url}>{s.example.label}</a></p>}
         <ol>
           {s.lessons.map((x: any) => (
             <li><a href={`#${x.id}`}>{byId.get(x.id).do}</a><span>Without it: {x.skip}.</span></li>
@@ -139,6 +140,7 @@ const list = [...patterns].sort((a, b) => b.date.localeCompare(a.date) || a.id.l
   .set ol, .set ul { padding-left: 1.4rem; margin: 0.6rem 0; }
   .set li { margin-bottom: 0.6rem; }
   .set li span { display: block; color: var(--color-text-secondary); }
+  .set .example { margin: 0.6rem 0; padding-left: 0.75rem; border-left: 3px solid var(--color-border); }
   .set h3 { font-size: 1rem; margin-top: 1rem; }
   #count { color: var(--color-text-secondary); margin-bottom: 0.5rem; }
   #results { list-style: none; }

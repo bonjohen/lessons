@@ -283,5 +283,11 @@
   "expect": [
    "test-that-public-links-are-public"
   ]
+ },
+ {
+  "situation": "I deleted the duplicate photos and now I think the cutoff was too aggressive",
+  "expect": [
+   "hide-dont-delete"
+  ]
  }
 ]
